@@ -265,9 +265,7 @@
     });
   }
 
-  function responder(valor, btn) {
-    document.querySelectorAll(".btn-opcao").forEach(b => b.classList.remove("marcado"));
-    btn.classList.add("marcado");
+  function responder(valor) {
     respostas[atual] = valor;
     setTimeout(() => {
       if (atual < 49) {
