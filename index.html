@@ -61,14 +61,14 @@
   </style>
 </head>
 <body>
- 
+
 <div class="header">
   <div class="header-sub">GPS · Alinhamento Estratégico de Vida</div>
   <h1>Decodificação de Padrões</h1>
   <a href="https://instagram.com/jebuenno_" target="_blank">@jebuenno_</a>
   <div class="nome-label" id="nome-display"></div>
 </div>
- 
+
 <div id="app">
   <!-- INTRO -->
   <div id="tela-intro">
@@ -83,7 +83,7 @@
     <input type="text" id="input-nome" placeholder="Qual é o seu nome?" oninput="verificarNome()" onkeydown="if(event.key==='Enter') iniciar()" />
     <button class="btn-iniciar" id="btn-iniciar" onclick="iniciar()" disabled>Iniciar</button>
   </div>
- 
+
   <!-- PERGUNTAS -->
   <div id="tela-perguntas" style="display:none">
     <div class="progress-wrap">
@@ -97,7 +97,7 @@
     <div class="opcoes" id="opcoes-container"></div>
     <button class="btn-voltar" id="btn-voltar" onclick="voltar()" style="display:none">Voltar à pergunta anterior</button>
   </div>
- 
+
   <!-- RESULTADO -->
   <div id="tela-resultado" style="display:none">
     <div class="aviso-email" id="aviso-email" style="display:none">Resultado enviado para Jê Buenno</div>
@@ -117,16 +117,16 @@
     <button class="btn-reiniciar" onclick="reiniciar()">Nova Decodificação</button>
   </div>
 </div>
- 
+
 <div class="footer">
   <div class="footer-dev">Desenvolvido por <span>Jê Buenno</span> · GPS Alinhamento Estratégico de Vida</div>
   <a href="https://instagram.com/jebuenno_" target="_blank">@jebuenno_</a>
   <div class="footer-copy">© 2026 Todos os direitos reservados</div>
 </div>
- 
+
 <script>
   emailjs.init("HwIThPraSRDrqDFhh");
- 
+
   const PERGUNTAS = [
     "Tem movimentos firmes e ativos e eficazes?",
     "É espontâneo e livre?",
@@ -179,7 +179,7 @@
     "Dialoga facilmente com qualquer pessoa?",
     "Sempre atende a um pedido?"
   ];
- 
+
   const GABARITO = {
     PC: [3,5,10,14,20,23,27,29,39,44],
     PP: [6,7,12,17,24,42,43,46,48,50],
@@ -187,7 +187,7 @@
     CL: [2,9,22,28,32,34,37,38,45,47],
     CA: [4,11,13,16,18,25,26,30,31,35]
   };
- 
+
   const PERFIS = {
     PC: { label: "Pai Crítico", cor: "#C0392B", desc: "Julgamento, normas, autoridade, disciplina" },
     PP: { label: "Pai Protetor", cor: "#E67E22", desc: "Cuidado, amparo, generosidade, proteção" },
@@ -195,25 +195,25 @@
     CL: { label: "Criança Livre", cor: "#2980B9", desc: "Espontaneidade, criatividade, emoção" },
     CA: { label: "Criança Adaptada", cor: "#8E44AD", desc: "Conformidade, submissão, adaptação social" }
   };
- 
+
   const OPCOES = [
     { label: "Sempre", valor: 3 },
     { label: "Frequentemente", valor: 2 },
     { label: "Às vezes", valor: 1 },
     { label: "Muito raramente", valor: 0 }
   ];
- 
+
   let nome = "";
   let respostas = new Array(50).fill(null);
   let atual = 0;
- 
+
   function getPerfil(numero) {
     for (const [key, nums] of Object.entries(GABARITO)) {
       if (nums.includes(numero)) return key;
     }
     return null;
   }
- 
+
   function calcularScores(resp) {
     const scores = { PC: 0, PP: 0, A: 0, CL: 0, CA: 0 };
     resp.forEach((valor, idx) => {
@@ -222,12 +222,12 @@
     });
     return scores;
   }
- 
+
   function verificarNome() {
     nome = document.getElementById("input-nome").value.trim();
     document.getElementById("btn-iniciar").disabled = !nome;
   }
- 
+
   function iniciar() {
     if (!nome) return;
     document.getElementById("nome-display").textContent = nome;
@@ -235,7 +235,7 @@
     document.getElementById("tela-perguntas").style.display = "block";
     renderPergunta();
   }
- 
+
   function renderPergunta() {
     document.getElementById("prog-texto").textContent = `Pergunta ${atual + 1} de 50`;
     const respondidas = respostas.filter(r => r !== null).length;
@@ -243,18 +243,28 @@
     document.getElementById("prog-fill").style.width = `${(respondidas / 50) * 100}%`;
     document.getElementById("pergunta-texto").textContent = `${atual + 1}. ${PERGUNTAS[atual]}`;
     document.getElementById("btn-voltar").style.display = atual > 0 ? "block" : "none";
- 
+
     const container = document.getElementById("opcoes-container");
     container.innerHTML = "";
     OPCOES.forEach(op => {
       const btn = document.createElement("button");
       btn.className = "btn-opcao";
       btn.innerHTML = `<span>${op.label}</span><span class="pts">${op.valor} pts</span>`;
-      btn.onclick = () => responder(op.valor, btn);
+      btn.onclick = () => {
+        container.querySelectorAll(".btn-opcao").forEach(b => {
+          b.classList.remove("marcado");
+          b.style.background = "rgba(255,255,255,0.04)";
+          b.style.borderColor = "rgba(255,255,255,0.12)";
+        });
+        btn.classList.add("marcado");
+        btn.style.background = "rgba(230,126,34,0.15)";
+        btn.style.borderColor = "rgba(230,126,34,0.7)";
+        setTimeout(() => responder(op.valor), 220);
+      };
       container.appendChild(btn);
     });
   }
- 
+
   function responder(valor, btn) {
     document.querySelectorAll(".btn-opcao").forEach(b => b.classList.remove("marcado"));
     btn.classList.add("marcado");
@@ -268,37 +278,37 @@
       }
     }, 220);
   }
- 
+
   function voltar() {
     if (atual > 0) { atual--; renderPergunta(); }
   }
- 
+
   function mostrarResultado() {
     document.getElementById("tela-perguntas").style.display = "none";
     document.getElementById("tela-resultado").style.display = "block";
- 
+
     const scores = calcularScores(respostas);
     const dominanteKey = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
     const dominante = PERFIS[dominanteKey];
- 
+
     const box = document.getElementById("perfil-box");
     box.style.background = dominante.cor + "20";
     box.style.border = `1px solid ${dominante.cor}50`;
     document.getElementById("perfil-nome").textContent = dominante.label;
     document.getElementById("perfil-nome").style.color = dominante.cor;
     document.getElementById("perfil-desc-texto").textContent = dominante.desc;
- 
+
     renderGrafico(scores);
     renderScores(scores);
     enviarEmail(scores, dominanteKey);
   }
- 
+
   function renderGrafico(scores) {
     const perfis = Object.keys(PERFIS);
     const max = 30;
     const barW = 56, gap = 16, chartH = 220;
     const totalW = perfis.length * (barW + gap) - gap + 40;
- 
+
     let svg = `<svg viewBox="0 0 ${totalW} ${chartH + 60}" width="100%" style="max-width:500px">`;
     [0,6,12,18,24,30].forEach(v => {
       const y = chartH - (v/max)*chartH + 10;
@@ -322,7 +332,7 @@
     svg += `</svg>`;
     document.getElementById("grafico-container").innerHTML = svg;
   }
- 
+
   function renderScores(scores) {
     const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
     const container = document.getElementById("scores-container");
@@ -340,7 +350,7 @@
         </div>`;
     });
   }
- 
+
   function enviarEmail(scores, dominanteKey) {
     emailjs.send("service_pptqfs2", "template_tt9j8ri", {
       nome_cliente: nome,
@@ -356,7 +366,7 @@
       console.error("Erro email:", err);
     });
   }
- 
+
   function reiniciar() {
     nome = "";
     respostas = new Array(50).fill(null);
