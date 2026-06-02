@@ -349,7 +349,11 @@
     });
   }
 
+  let emailJaEnviado = false;
+
   function enviarEmail(scores, dominanteKey) {
+    if (emailJaEnviado) return;
+    emailJaEnviado = true;
     emailjs.send("service_pptqfs2", "template_tt9j8ri", {
       nome_cliente: nome,
       perfil_dominante: PERFIS[dominanteKey].label,
@@ -369,6 +373,7 @@
     nome = "";
     respostas = new Array(50).fill(null);
     atual = 0;
+    emailJaEnviado = false;
     document.getElementById("input-nome").value = "";
     document.getElementById("nome-display").textContent = "";
     document.getElementById("btn-iniciar").disabled = true;
